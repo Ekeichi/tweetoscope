@@ -1,0 +1,84 @@
+### Tweetoscope
+
+Un petit projet Java/Maven pour observer des tendances de hashtags Twitter. Il peut lire des tweets depuis plusieurs sources (simulation, fichier enregistré, etc.), extraire les hashtags, compter leurs occurrences et afficher en direct un histogramme des plus populaires.
+
+### Prérequis
+- **Java 11** (JDK 11)
+- **Maven 3.6+**
+
+### Installation
+Depuis la racine du projet :
+
+```bash
+mvn clean package
+# (optionnel) télécharger les dépendances dans target/dependency
+mvn dependency:copy-dependencies -DoutputDirectory=target/dependency
+```
+
+### Lancer l’application
+Classe principale : `tweetoscope.TweetoscopeApp`
+
+Sans config de plugin d’exec dans le `pom.xml`, lancez via la ligne de commande Java :
+
+```bash
+java -cp target/classes:target/dependency/* tweetoscope.TweetoscopeApp [options]
+```
+
+Exemples rapides :
+- Exécution par défaut (source enregistrée + aucun filtre, top 5) :
+```bash
+java -cp target/classes:target/dependency/* tweetoscope.TweetoscopeApp
+```
+- Source aléatoire et top 10 :
+```bash
+java -cp target/classes:target/dependency/* tweetoscope.TweetoscopeApp -s random -n 10
+```
+- Source enregistrée (par défaut) avec filtre langue anglaise :
+```bash
+java -cp target/classes:target/dependency/* tweetoscope.TweetoscopeApp -f language
+```
+
+### Options de ligne de commande
+- `-s, --source` : source des Tweets. Valeurs possibles :
+  - `scenario` (scénario simulé)
+  - `random` (tweets simulés aléatoires)
+  - `recorded` (fichier de tweets enregistrés) — valeur par défaut
+  - `filtered` (flux filtré via API Twitter)
+  - `sampled` (échantillon 1% via API Twitter)
+
+  Note : Les sources « filtered »/« sampled » dépendent des accès API Twitter, dont les offres gratuites ont changé (obsolètes depuis 2023 pour la lecture). Préférez `recorded`, `random` ou `scenario`.
+
+- `-f, --filtering` : stratégie de filtrage. Valeurs possibles :
+  - `none` (aucun filtre) — valeur par défaut
+  - `language` (ne garde qu’une langue ; par défaut anglais `en` dans le code)
+  - `country` (par pays ; dépend des données de localisation)
+  - `accountCreationYear` (année de création du compte)
+
+- `-n, --nbTop` : nombre de hashtags affichés dans le classement (par défaut : 5).
+
+### Configuration par défaut
+- Source : `recorded`
+- Fichier d’entrée pour `recorded` : `../TestBases/miniTestBase.txt`
+- Filtrage : `none`
+- Top N : `5`
+
+### Structure du projet
+- `src/main/java/tweetoscope/` :
+  - `TweetoscopeApp.java` : point d’entrée, parsing des options, assemblage du pipeline
+  - `HashtagExtractor.java` : extraction des hashtags
+  - `HashtagCounter.java` : comptage/top N
+  - `Visualizor.java` : affichage graphique (histogramme)
+  - `tweetsFilter/` : filtres (`LangTweetFilter`, `CountryCodeTweetFilter`, etc.)
+  - `tweetsProducer/` : sources de tweets (mock aléatoire, enregistré, scénario, API)
+
+### Remarques
+- Pour utiliser les sources en ligne (`filtered`/`sampled`), vous devez disposer d’un accès API Twitter compatible et configurer les clés (non fourni ici). Ces modes sont susceptibles de ne plus fonctionner avec les offres gratuites actuelles.
+- Si vous préférez lancer via Maven Exec Plugin, vous pouvez ajouter une configuration `exec-maven-plugin` et utiliser :
+```bash
+mvn -q compile exec:java -Dexec.mainClass=tweetoscope.TweetoscopeApp -Dexec.args="[options]"
+```
+
+### Licence
+Code sous **LGPL-3.0** (voir en-têtes des fichiers source).
+
+

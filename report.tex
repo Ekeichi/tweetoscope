@@ -2,7 +2,36 @@
 \usepackage[utf8]{inputenc}
 \author{Antoine Boubée, Bilal Elyazidi}
 \title{Tweetoscope - Rapport}
-\begin{abstract}
+
+\begin{document}
 \maketitle
 
+\begin{abstract}
+Ce document présente le projet Tweetoscope.
 \end{abstract}
+
+\section{Introduction}
+Contenu du rapport...
+\section{Secrets and Git}
+
+When using APIs such as X (formerly Twitter), we receive authentication tokens that allow our application to access the service. These tokens are personal and confidential. Storing them in a Git repository (especially a public one) is a serious security risk because anyone with access to the repo could use the token to:
+
+\begin{itemize}
+    \item Make requests on our behalf (possibly exceeding usage limits),
+    \item Access or modify our data,
+    \item Or even get the account suspended due to abuse.
+\end{itemize}
+
+Best practices include:
+
+\begin{itemize}
+    \item Storing the token in environment variables (e.g., \texttt{export BEARER\_TOKEN=xxxx}),
+    \item Using a \texttt{.env} file that is not committed to Git (by adding it to \texttt{.gitignore}),
+    \item Or using a secret manager (GitHub Secrets, Docker secrets, etc.) when deploying.
+\end{itemize}
+
+This ensures that sensitive information remains private and cannot be accidentally leaked through version control.
+
+\section{Conclusion}
+
+\end{document}
