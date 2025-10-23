@@ -67,7 +67,7 @@ public class TweetoscopeApp {
 	 * source of the Tweets injected into the application
 	 */
 	protected String tweetsSource = RECORDED_SOURCE;
-	protected String fileName = "../TestBases/miniTestBase.txt"; // For RECORDED_SOURCE only 
+	protected String fileName = "TestBases/largeTestBase.txt"; // For RECORDED_SOURCE only 
 	/**
 	 * Tweets filtering strategy
 	 */
