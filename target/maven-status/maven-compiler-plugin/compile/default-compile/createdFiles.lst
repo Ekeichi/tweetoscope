@@ -1,6 +1,7 @@
 tweetoscope/HashtagExtractor.class
 tweetoscope/tweetsProducer/MockTwitterStreamScenario.class
 tweetoscope/Visualizor$1.class
+tweetoscope/tweetsFilter/RecentTweetsFilter.class
 tweetoscope/tweetsFilter/CountryCodeTweetFilter.class
 tweetoscope/tweetsFilter/LangTweetFilter.class
 tweetoscope/tweetsProducer/MockTwitterStreamRecorded.class

@@ -6,6 +6,7 @@
 /Users/antoine/Desktop/SDI/software/Tweetoscope/src/main/java/tweetoscope/tweetsFilter/EmptyTweetFilter.java
 /Users/antoine/Desktop/SDI/software/Tweetoscope/src/main/java/tweetoscope/tweetsFilter/LangTweetFilter.java
 /Users/antoine/Desktop/SDI/software/Tweetoscope/src/main/java/tweetoscope/tweetsFilter/OnlineTweetFilter.java
+/Users/antoine/Desktop/SDI/software/Tweetoscope/src/main/java/tweetoscope/tweetsFilter/RecentTweetsFilter.java
 /Users/antoine/Desktop/SDI/software/Tweetoscope/src/main/java/tweetoscope/tweetsFilter/TweetFilter.java
 /Users/antoine/Desktop/SDI/software/Tweetoscope/src/main/java/tweetoscope/tweetsFilter/UserAccountCreationYearTweetFilter.java
 /Users/antoine/Desktop/SDI/software/Tweetoscope/src/main/java/tweetoscope/tweetsProducer/MockTwitterStreamRandom.java

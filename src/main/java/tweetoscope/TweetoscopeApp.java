@@ -33,6 +33,7 @@ import tweetoscope.tweetsFilter.EmptyTweetFilter;
 import tweetoscope.tweetsFilter.LangTweetFilter;
 import tweetoscope.tweetsFilter.TweetFilter;
 import tweetoscope.tweetsFilter.UserAccountCreationYearTweetFilter;
+import tweetoscope.tweetsFilter.RecentTweetsFilter;
 import tweetoscope.tweetsProducer.MockTwitterStreamRandom;
 import tweetoscope.tweetsProducer.MockTwitterStreamRecorded;
 import tweetoscope.tweetsProducer.MockTwitterStreamScenario;
@@ -60,6 +61,7 @@ public class TweetoscopeApp {
 	private static final String FILTER_LANGUAGE = "language";   // keeps only Tweets written in a given language
 	private static final String FILTER_ACCOUNT_CREATION_YEAR = "accountCreationYear"; // deprecated since the change in access plans
 	private static final String FILTER_COUNTRY = "country"; // deprecated since the change in access plans
+	private static final String FILTER_RECENT_TWEETS = "recent"; // keeps only recent tweets (last 24h)
 	
 	
 	// DEFAULT CONFIGURATION:
@@ -67,11 +69,11 @@ public class TweetoscopeApp {
 	 * source of the Tweets injected into the application
 	 */
 	protected String tweetsSource = RECORDED_SOURCE;
-	protected String fileName = "TestBases/largeTestBase.txt"; // For RECORDED_SOURCE only 
+	protected String fileName = "TestBases/miniTestBase.txt"; // For RECORDED_SOURCE only 
 	/**
 	 * Tweets filtering strategy
 	 */
-	protected String filteringStrategy = FILTER_NONE;
+	protected String filteringStrategy = FILTER_RECENT_TWEETS;
 	/**
 	 * Number of hashtags to display on the leader board
 	 */
@@ -149,6 +151,9 @@ public class TweetoscopeApp {
 		case FILTER_ACCOUNT_CREATION_YEAR:
 			filter = new UserAccountCreationYearTweetFilter(2012);
 			break;
+		case FILTER_RECENT_TWEETS:
+			filter = new RecentTweetsFilter();
+			break;
 		}
 
 		// extracts hashtags from Tweet text
@@ -183,7 +188,7 @@ public class TweetoscopeApp {
 		List<String> validTweetsSources = Arrays.asList(SCENARIO_SOURCE, RANDOM_SOURCE, RECORDED_SOURCE,
 				FILTERED_SOURCE, SAMPLED_SOURCE);
 		List<String> validFilteringStrategies = Arrays.asList(FILTER_NONE, FILTER_LANGUAGE, FILTER_COUNTRY,
-				FILTER_ACCOUNT_CREATION_YEAR);
+				FILTER_ACCOUNT_CREATION_YEAR, FILTER_RECENT_TWEETS);
 
 		Options options = new Options();
 
