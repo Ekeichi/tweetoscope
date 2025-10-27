@@ -1,6 +1,20 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
-\author{Antoine Boubée, Bilal Elyazidi}
+\usepackage{amsmath}
+
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible
+}
+\usepackage{tabularx}
+\usepackage{makecell}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+
+\author{Antoine Boubée, Nabil Elyazidi}
 \title{Tweetoscope - Rapport}
 
 \begin{document}
@@ -31,6 +45,147 @@ Best practices include:
 \end{itemize}
 
 This ensures that sensitive information remains private and cannot be accidentally leaked through version control.
+\section{Architectural Choices}
+
+We split the original single Java program into several small services connected through Kafka.
+Each service does one simple job. This makes the system easier to test, to scale, and to recover if something fails.
+
+\paragraph{Services used:}
+\begin{itemize}
+  \item \textbf{tweets-producer:} reads tweets from a file (recorded source) and sends them to Kafka.
+  \item \textbf{tweets-filter:} receives raw tweets, applies a filter (for example: language or recent tweets), and forwards accepted ones.
+  \item \textbf{hashtag-extractor:} takes each tweet, finds the hashtags, and sends one message per hashtag.
+  \item \textbf{hashtag-counter:} counts how many times each hashtag appears and regularly sends a ``Top-K'' list (the most frequent hashtags).
+  \item \textbf{visualizer:} receives the Top-K updates and displays the chart.
+\end{itemize}
+
+The information flows in this order:
+\[
+\text{Producer} \rightarrow \text{Filter} \rightarrow \text{Extractor} \rightarrow \text{Counter} \rightarrow \text{Visualizer}
+\]
+
+\subsection*{Kafka Topics and Partitions}
+Each arrow between components is a Kafka topic.  
+A topic is divided into \textbf{partitions}, which are like parallel lanes.  
+More partitions means more parallelism, but also more small files and overhead.
+
+\begin{center}
+\begin{tabular}{l l c l}
+\hline
+\textbf{Topic} & \textbf{Goal} & \textbf{Partitions} & \textbf{Key used} \\
+\hline
+\texttt{tweets.raw} & all tweets from the file & 6 & \texttt{tweetId} \\
+\texttt{tweets.filtered} & tweets that passed the filter & 6 & \texttt{tweetId} \\
+\texttt{hashtags.extracted} & one message per hashtag & 12 & \texttt{hashtag} \\
+\texttt{hashtags.topk} & regular Top-K summaries & 3 & \texttt{windowId} (for example ``global'') \\
+\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Why these numbers?}
+\begin{itemize}
+  \item Our dataset has about 500\,000 tweets (largeTestBase). Six partitions are enough to process them in parallel without creating too many small files.
+  \item The hashtag extractor produces more messages (one per tag), so we give it more partitions for better throughput.
+  \item The Top-K topic carries very few messages, so less partitions are enough.
+\end{itemize}
+
+\paragraph{Keys and partition assignment:}
+Kafka decides which partition a message goes to by taking the hash of the key.
+\begin{itemize}
+  \item All tweets with the same \texttt{tweetId} go to the same partition.
+  \item All hashtags with the same word (for example ``\#AI'') go to the same partition.  
+        This ensures that all counts for one tag are handled by the same counter instance.
+\end{itemize}
+
+\paragraph{Message format (JSON examples):}
+\begin{verbatim}
+# tweets.raw / tweets.filtered
+{
+  "tweetId": "12345",
+  "text": "Just testing #Kafka",
+  "lang": "en",
+  "timestamp_ms": 1730023456789
+}
+
+# hashtags.extracted
+{
+  "hashtag": "kafka",
+  "tweetId": "12345",
+  "timestamp_ms": 1730023456789
+}
+
+# hashtags.topk
+{
+  "window": "global",
+  "generated_at_ms": 1730023499999,
+  "top": [{"tag":"kafka","count":120}, {"tag":"java","count":110}]
+}
+\end{verbatim}
+
+\paragraph{Scaling and consumer groups:}
+\begin{itemize}
+  \item \textbf{Filter} and \textbf{Extractor} are stateless. We can run several instances of each to process partitions in parallel.
+  \item \textbf{Counter} is stateful. Each instance must own specific partitions so that all hashtags are counted correctly.
+  \item \textbf{Visualizer} can be single or multiple (several users can subscribe).
+\end{itemize}
+
+\paragraph{Data reliability:}
+We use the ``at least once'' delivery mode.  
+This means no message will be lost, but a few might be processed twice if a service restarts.
+That is fine for this kind of application.  
+If we wanted perfect accuracy, we could use Kafka Streams with exactly-once semantics.
+
+\subsection*{Topic creation (example commands)}
+\begin{lstlisting}[language=bash]
+kafka-topics.sh --create --topic tweets.raw \
+  --bootstrap-server localhost:9092 --partitions 6 --replication-factor 1
+kafka-topics.sh --create --topic tweets.filtered \
+  --bootstrap-server localhost:9092 --partitions 6 --replication-factor 1
+kafka-topics.sh --create --topic hashtags.extracted \
+  --bootstrap-server localhost:9092 --partitions 12 --replication-factor 1
+kafka-topics.sh --create --topic hashtags.topk \
+  --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1
+\end{lstlisting}
+
+% =====================================================
+\subsection*{Risk Analysis / Initial Risk Analysis}
+
+In this section we describe what happens if each component fails, how it affects the system, and how to recover.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{} l L L L @{}}
+\hline
+\textbf{Component} & \textbf{If it fails...} & \textbf{Effect on the system} & \textbf{Fix / Recovery} \\
+\hline
+Kafka broker & The broker stops & The whole pipeline hangs (no messages can move) & Restart the broker \\
+Producer & Process stops & No new data; pipeline becomes idle & Restart producer \\
+Filter & Process stops & Messages pile up in \texttt{tweets.raw}; no new results & Restart filter (it will catch up) \\
+Extractor & Process stops & Messages pile up in \texttt{tweets.filtered}; no new counts & Restart extractor (it will catch up) \\
+Counter & Process stops & No new Top-K; last results stay visible & Restart counter (it replays the backlog) \\
+Visualizer & Window closes & Only the display stops; data still flows & Restart visualizer \\
+Producer without idempotence & Retries send duplicates & Counts can be slightly too high & Enable idempotence or deduplicate by id \\
+Counter replay after crash & Reads some messages twice & Temporary overcount & Use checkpoint or Kafka Streams for exact counts \\
+\hline
+\end{tabularx}
+\end{center}
+
+
+\paragraph{Backpressure and Lag.}
+If a component is slow or stopped, Kafka keeps the data in the topic (backlog).
+The system slows down but does not crash.  
+Once the service restarts, it processes the backlog and returns to normal.
+
+\paragraph{Data Loss.}
+In a local setup (replication factor = 1), data could be lost if the broker crashes.
+In a cluster, using replication factor 3 and acknowledgements set to ``all''
+prevents data loss even if one broker goes down.
+
+\paragraph{Summary.}
+Most failures do not crash the whole application.
+Kafka isolates components, so a failing service only causes temporary slowdown or stale results.
+Restarting the failed service is enough to restore normal behavior.
 
 \section{Conclusion}
 

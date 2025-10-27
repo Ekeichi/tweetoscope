@@ -69,7 +69,7 @@ public class TweetoscopeApp {
 	 * source of the Tweets injected into the application
 	 */
 	protected String tweetsSource = RECORDED_SOURCE;
-	protected String fileName = "TestBases/miniTestBase.txt"; // For RECORDED_SOURCE only 
+	protected String fileName = "TestBases/largeTestBase.txt"; // For RECORDED_SOURCE only
 	/**
 	 * Tweets filtering strategy
 	 */
@@ -77,7 +77,7 @@ public class TweetoscopeApp {
 	/**
 	 * Number of hashtags to display on the leader board
 	 */
-	protected int nbLeaders = 5;
+	protected int nbLeaders = 10;
 
 	public static void main(String[] args) {
 		new TweetoscopeApp(args);

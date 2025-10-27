@@ -1,0 +1,24 @@
+# Maven / Java
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+
+# LaTeX artifacts
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+
+# OS
+.DS_Store
+
+# PDFs produced locally
+report.pdf
