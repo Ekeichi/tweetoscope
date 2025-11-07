@@ -2,58 +2,52 @@ package tweetoscope.kafka;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSerializer;
 import com.twitter.clientlib.model.Tweet;
-import org.apache.kafka.clients.producer.*;
-import org.apache.kafka.common.serialization.StringSerializer;
-import tweetoscope.tweetsProducer.OfflineTweetsProducer;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerRecord;
 import tweetoscope.tweetsProducer.MockTwitterStreamRecorded;
+import tweetoscope.tweetsProducer.OfflineTweetsProducer;
 
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 import java.util.concurrent.Flow;
 
 import static tweetoscope.kafka.KafkaCommon.*;
 
 public class TweetsProducerMain {
-    static final Gson G = new GsonBuilder().disableHtmlEscaping().create();
 
-    static class SimpleTweet {
-        String tweetId, text, lang; long timestamp_ms;
-        SimpleTweet(Tweet t){
-            this.tweetId = t.getId();
-            this.text = t.getText();
-            this.lang = t.getLang();
-            OffsetDateTime c = t.getCreatedAt();
-            this.timestamp_ms = (c==null)?0:c.toInstant().toEpochMilli();
-        }
-    }
-
-    public static void main(String[] args) {
-        String file = System.getProperty("tweetoscope.file", "TestBases/miniTestBase.txt");
-
+    public static void main(String[] args) throws Exception {
         Properties p = new Properties();
-        p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP);
-        p.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-        p.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-        p.put(ProducerConfig.ACKS_CONFIG, "all");
-        p.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, "true");
+        p.put("bootstrap.servers", KafkaCommon.BOOTSTRAP);
+        p.put("acks", "all");
+        p.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+        p.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
 
-        try (KafkaProducer<String,String> producer = new KafkaProducer<>(p)) {
-            OfflineTweetsProducer src = new MockTwitterStreamRecorded(file);
+        Gson G = new GsonBuilder()
+                .registerTypeAdapter(OffsetDateTime.class,
+                        (JsonSerializer<OffsetDateTime>) (src, t, ctx) ->
+                                src == null ? null : ctx.serialize(src.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)))
+                .create();
+
+        try (KafkaProducer<String, String> producer = new KafkaProducer<>(p)) {
+            // you can switch to random/scenario later; mini base is good for tests
+            OfflineTweetsProducer src = new MockTwitterStreamRecorded("TestBases/miniTestBase.txt");
 
             src.subscribe(new Flow.Subscriber<>() {
-                @Override public void onSubscribe(Flow.Subscription s){ s.request(Long.MAX_VALUE); }
-                @Override public void onNext(Tweet t){
-                    String key = (t.getId()==null? "" : t.getId());
-                    String val = G.toJson(new SimpleTweet(t));
-                    producer.send(new ProducerRecord<>(T_RAW, key, val));
+                @Override public void onSubscribe(Flow.Subscription s) { s.request(Long.MAX_VALUE); }
+                @Override public void onNext(Tweet t) {
+                    String key = t.getId() == null ? "" : t.getId();
+                    String json = G.toJson(t);
+                    producer.send(new ProducerRecord<>(T_RAW, key, json));
                 }
-                @Override public void onError(Throwable e){ e.printStackTrace(); }
-                @Override public void onComplete(){ System.out.println("[producer] done"); }
+                @Override public void onError(Throwable throwable) { throwable.printStackTrace(); }
+                @Override public void onComplete() { System.out.println("[producer] done"); }
             });
 
-            src.run(); // reuse your existing file reader
-            producer.flush();
+            src.run();          // read the file & publish
+            producer.flush();   // ensure delivery
         }
     }
 }

@@ -18,6 +18,7 @@ package tweetoscope.tweetsFilter;
 
 import com.twitter.clientlib.TwitterCredentialsBearer;
 import com.twitter.clientlib.api.TwitterApi;
+import java.lang.Deprecated;
 
 /**
  * The filters in this family require a connection to the Twitter API to perform

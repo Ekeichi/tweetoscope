@@ -1,7 +1,8 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath}
-
+\usepackage{tabularx}
+\usepackage{makecell}
 \usepackage{listings}
 \lstset{
   basicstyle=\ttfamily\small,
@@ -9,95 +10,95 @@
   breakatwhitespace=true,
   columns=fullflexible
 }
-\usepackage{tabularx}
-\usepackage{makecell}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
-
-\author{Antoine Boubée, Nabil Elyazidi}
-\title{Tweetoscope - Rapport}
+\author{Antoine Boubée \and Nabil Elyazidi}
+\title{Tweetoscope -- Rapport}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Ce document présente le projet Tweetoscope.
+Ce document présente le projet \textbf{Tweetoscope}, un système distribué de traitement de flux de tweets fondé sur \textit{Apache Kafka}.
 \end{abstract}
 
 \section{Introduction}
-Contenu du rapport...
+Ce rapport décrit les différentes étapes du projet Tweetoscope.
+L'application initiale, monolithique, a été progressivement transformée
+en une architecture distribuée composée de plusieurs microservices communiquant via Kafka.
+
 \section{Secrets and Git}
-
-When using APIs such as X (formerly Twitter), we receive authentication tokens that allow our application to access the service. These tokens are personal and confidential. Storing them in a Git repository (especially a public one) is a serious security risk because anyone with access to the repo could use the token to:
-
-\begin{itemize}
-    \item Make requests on our behalf (possibly exceeding usage limits),
-    \item Access or modify our data,
-    \item Or even get the account suspended due to abuse.
-\end{itemize}
-
-Best practices include:
+Lorsqu'on utilise des API comme celle de \textbf{X} (anciennement Twitter), on reçoit des jetons d'authentification permettant à l'application d'accéder au service.
+Ces jetons sont personnels et confidentiels. Les stocker dans un dépôt Git (surtout public)
+constitue un risque majeur de sécurité : toute personne ayant accès au dépôt pourrait :
 
 \begin{itemize}
-    \item Storing the token in environment variables (e.g., \texttt{export BEARER\_TOKEN=xxxx}),
-    \item Using a \texttt{.env} file that is not committed to Git (by adding it to \texttt{.gitignore}),
-    \item Or using a secret manager (GitHub Secrets, Docker secrets, etc.) when deploying.
+    \item effectuer des requêtes à notre place (dépassant les limites d'usage),
+    \item accéder ou modifier nos données,
+    \item voire faire suspendre le compte en cas d'abus.
 \end{itemize}
 
-This ensures that sensitive information remains private and cannot be accidentally leaked through version control.
+Les bonnes pratiques consistent à :
+\begin{itemize}
+    \item stocker le jeton dans une variable d'environnement (ex.~\texttt{export BEARER\_TOKEN=xxxx}),
+    \item utiliser un fichier \texttt{.env} non versionné (ajouté à \texttt{.gitignore}),
+    \item ou employer un gestionnaire de secrets (GitHub Secrets, Docker Secrets, etc.).
+\end{itemize}
+
+Ainsi, les informations sensibles restent privées et ne risquent pas d'être divulguées par le contrôle de version.
+
 \section{Architectural Choices}
 
-We split the original single Java program into several small services connected through Kafka.
-Each service does one simple job. This makes the system easier to test, to scale, and to recover if something fails.
+Le programme Java initial a été découpé en plusieurs services simples, connectés par Kafka.
+Chaque service exécute une tâche unique, ce qui facilite les tests, la montée en charge et la reprise en cas d'échec.
 
-\paragraph{Services used:}
+\paragraph{Services utilisés :}
 \begin{itemize}
-  \item \textbf{tweets-producer:} reads tweets from a file (recorded source) and sends them to Kafka.
-  \item \textbf{tweets-filter:} receives raw tweets, applies a filter (for example: language or recent tweets), and forwards accepted ones.
-  \item \textbf{hashtag-extractor:} takes each tweet, finds the hashtags, and sends one message per hashtag.
-  \item \textbf{hashtag-counter:} counts how many times each hashtag appears and regularly sends a ``Top-K'' list (the most frequent hashtags).
-  \item \textbf{visualizer:} receives the Top-K updates and displays the chart.
+  \item \textbf{tweets-producer} : lit des tweets depuis un fichier (source enregistrée) et les envoie à Kafka.
+  \item \textbf{tweets-filter} : reçoit les tweets bruts, applique un filtre (langue, récence, etc.) et transmet les tweets acceptés.
+  \item \textbf{hashtag-extractor} : extrait les hashtags de chaque tweet et envoie un message par hashtag.
+  \item \textbf{hashtag-counter} : compte le nombre d'occurrences de chaque hashtag et publie régulièrement un \textit{Top-K}.
+  \item \textbf{visualizer} : reçoit les mises à jour du Top-K et affiche un graphique.
 \end{itemize}
 
-The information flows in this order:
+Le flux d'information suit l'ordre :
 \[
 \text{Producer} \rightarrow \text{Filter} \rightarrow \text{Extractor} \rightarrow \text{Counter} \rightarrow \text{Visualizer}
 \]
 
 \subsection*{Kafka Topics and Partitions}
-Each arrow between components is a Kafka topic.  
-A topic is divided into \textbf{partitions}, which are like parallel lanes.  
-More partitions means more parallelism, but also more small files and overhead.
+Chaque flèche entre composants correspond à un \textbf{topic Kafka}.  
+Un topic est divisé en \textbf{partitions}, analogues à des voies parallèles.
+Plus de partitions augmentent le parallélisme mais aussi la surcharge.
 
 \begin{center}
 \begin{tabular}{l l c l}
 \hline
-\textbf{Topic} & \textbf{Goal} & \textbf{Partitions} & \textbf{Key used} \\
+\textbf{Topic} & \textbf{Rôle} & \textbf{Partitions} & \textbf{Clé utilisée} \\
 \hline
-\texttt{tweets.raw} & all tweets from the file & 6 & \texttt{tweetId} \\
-\texttt{tweets.filtered} & tweets that passed the filter & 6 & \texttt{tweetId} \\
-\texttt{hashtags.extracted} & one message per hashtag & 12 & \texttt{hashtag} \\
-\texttt{hashtags.topk} & regular Top-K summaries & 3 & \texttt{windowId} (for example ``global'') \\
+\texttt{tweets.raw} & Tous les tweets du fichier & 6 & \texttt{tweetId} \\
+\texttt{tweets.filtered} & Tweets ayant passé le filtre & 6 & \texttt{tweetId} \\
+\texttt{hashtags.extracted} & Un message par hashtag & 12 & \texttt{hashtag} \\
+\texttt{hashtags.topk} & Résumés Top-K réguliers & 3 & \texttt{windowId} (ex.~``global'') \\
 \hline
 \end{tabular}
 \end{center}
 
-\paragraph{Why these numbers?}
+\paragraph{Justification des nombres :}
 \begin{itemize}
-  \item Our dataset has about 500\,000 tweets (largeTestBase). Six partitions are enough to process them in parallel without creating too many small files.
-  \item The hashtag extractor produces more messages (one per tag), so we give it more partitions for better throughput.
-  \item The Top-K topic carries very few messages, so less partitions are enough.
+  \item Le jeu de données (largeTestBase) contient environ 500\,000 tweets : six partitions suffisent pour un parallélisme efficace sans surcharge.
+  \item L'extraction produit davantage de messages (un par hashtag) ; on augmente donc le nombre de partitions.
+  \item Le Top-K contient peu de messages, trois partitions suffisent.
 \end{itemize}
 
-\paragraph{Keys and partition assignment:}
-Kafka decides which partition a message goes to by taking the hash of the key.
+\paragraph{Clés et assignation :}
+Kafka choisit la partition à partir du hachage de la clé.
 \begin{itemize}
-  \item All tweets with the same \texttt{tweetId} go to the same partition.
-  \item All hashtags with the same word (for example ``\#AI'') go to the same partition.  
-        This ensures that all counts for one tag are handled by the same counter instance.
+  \item Tous les tweets avec le même \texttt{tweetId} vont dans la même partition.
+  \item Tous les hashtags identiques (par ex.~\#AI) vont dans la même partition, ce qui garantit que le comptage d'un tag est effectué par le même consommateur.
 \end{itemize}
 
-\paragraph{Message format (JSON examples):}
+\paragraph{Format des messages (exemples JSON) :}
 \begin{verbatim}
 # tweets.raw / tweets.filtered
 {
@@ -122,20 +123,20 @@ Kafka decides which partition a message goes to by taking the hash of the key.
 }
 \end{verbatim}
 
-\paragraph{Scaling and consumer groups:}
+\paragraph{Scalabilité et groupes de consommateurs :}
 \begin{itemize}
-  \item \textbf{Filter} and \textbf{Extractor} are stateless. We can run several instances of each to process partitions in parallel.
-  \item \textbf{Counter} is stateful. Each instance must own specific partitions so that all hashtags are counted correctly.
-  \item \textbf{Visualizer} can be single or multiple (several users can subscribe).
+  \item \textbf{Filter} et \textbf{Extractor} sont \textit{stateless} : on peut exécuter plusieurs instances en parallèle.
+  \item \textbf{Counter} est \textit{stateful} : chaque instance doit posséder des partitions fixes pour garantir un comptage correct.
+  \item \textbf{Visualizer} peut être unique ou multiple (plusieurs affichages simultanés).
 \end{itemize}
 
-\paragraph{Data reliability:}
-We use the ``at least once'' delivery mode.  
-This means no message will be lost, but a few might be processed twice if a service restarts.
-That is fine for this kind of application.  
-If we wanted perfect accuracy, we could use Kafka Streams with exactly-once semantics.
+\paragraph{Fiabilité des données :}
+Nous utilisons un mode \textit{at least once} :
+aucun message n'est perdu, mais certains peuvent être traités deux fois après un redémarrage.
+Ce compromis est acceptable pour cette application.
+Pour une précision parfaite, Kafka Streams offrirait un mode \textit{exactly once}.
 
-\subsection*{Topic creation (example commands)}
+\subsection*{Création des topics (exemples)}
 \begin{lstlisting}[language=bash]
 kafka-topics.sh --create --topic tweets.raw \
   --bootstrap-server localhost:9092 --partitions 6 --replication-factor 1
@@ -147,46 +148,45 @@ kafka-topics.sh --create --topic hashtags.topk \
   --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1
 \end{lstlisting}
 
-% =====================================================
-\subsection*{Risk Analysis / Initial Risk Analysis}
+\section{Initial Risk Analysis}
 
-In this section we describe what happens if each component fails, how it affects the system, and how to recover.
+Cette section décrit le comportement du système en cas de défaillance d'un composant et la stratégie de reprise.
 
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.15}
 \begin{tabularx}{\linewidth}{@{} l L L L @{}}
 \hline
-\textbf{Component} & \textbf{If it fails...} & \textbf{Effect on the system} & \textbf{Fix / Recovery} \\
+\textbf{Composant} & \textbf{Défaillance} & \textbf{Effet sur le système} & \textbf{Rétablissement} \\
 \hline
-Kafka broker & The broker stops & The whole pipeline hangs (no messages can move) & Restart the broker \\
-Producer & Process stops & No new data; pipeline becomes idle & Restart producer \\
-Filter & Process stops & Messages pile up in \texttt{tweets.raw}; no new results & Restart filter (it will catch up) \\
-Extractor & Process stops & Messages pile up in \texttt{tweets.filtered}; no new counts & Restart extractor (it will catch up) \\
-Counter & Process stops & No new Top-K; last results stay visible & Restart counter (it replays the backlog) \\
-Visualizer & Window closes & Only the display stops; data still flows & Restart visualizer \\
-Producer without idempotence & Retries send duplicates & Counts can be slightly too high & Enable idempotence or deduplicate by id \\
-Counter replay after crash & Reads some messages twice & Temporary overcount & Use checkpoint or Kafka Streams for exact counts \\
+Kafka broker & Arrêt du broker & Le pipeline s'arrête (plus de messages) & Redémarrer le broker \\
+Producer & Processus stoppé & Plus de nouveaux tweets & Redémarrer le producteur \\
+Filter & Processus stoppé & Accumulation dans \texttt{tweets.raw} & Redémarrer le filtre (reprend où il s'était arrêté) \\
+Extractor & Processus stoppé & Accumulation dans \texttt{tweets.filtered} & Redémarrer l'extracteur \\
+Counter & Processus stoppé & Plus de nouveaux Top-K & Redémarrer le compteur (rejoue le backlog) \\
+Visualizer & Fenêtre fermée & Seule l'affichage est impactée & Relancer le visualiseur \\
+Producer sans idempotence & Réessais dupliqués & Léger surcomptage & Activer l'idempotence ou dédupliquer \\
+Counter après crash & Rejoue des messages & Compte temporairement trop élevé & Utiliser un checkpoint ou Kafka Streams \\
 \hline
 \end{tabularx}
 \end{center}
 
+\paragraph{Backpressure et lag.}
+Si un composant est lent ou arrêté, Kafka garde les données dans le topic.
+Le système ralentit mais ne plante pas.  
+Une fois redémarré, le service traite le retard et le flux redevient normal.
 
-\paragraph{Backpressure and Lag.}
-If a component is slow or stopped, Kafka keeps the data in the topic (backlog).
-The system slows down but does not crash.  
-Once the service restarts, it processes the backlog and returns to normal.
+\paragraph{Perte de données.}
+En configuration locale (facteur de réplication = 1), une panne du broker peut provoquer une perte.
+En production, un facteur 3 et \texttt{acks=all} garantissent l'absence de perte même si un nœud tombe.
 
-\paragraph{Data Loss.}
-In a local setup (replication factor = 1), data could be lost if the broker crashes.
-In a cluster, using replication factor 3 and acknowledgements set to ``all''
-prevents data loss even if one broker goes down.
-
-\paragraph{Summary.}
-Most failures do not crash the whole application.
-Kafka isolates components, so a failing service only causes temporary slowdown or stale results.
-Restarting the failed service is enough to restore normal behavior.
+\paragraph{Résumé.}
+La plupart des pannes ne bloquent pas toute l'application.
+Kafka isole les composants : un service en panne provoque seulement un ralentissement temporaire.
+Un simple redémarrage suffit à retrouver un fonctionnement normal.
 
 \section{Conclusion}
-
+Le projet Tweetoscope illustre le passage d'une application séquentielle
+à une architecture de microservices asynchrones.
+L'utilisation de Kafka simplifie la communication entre services et améliore la résilience du système.
 \end{document}
