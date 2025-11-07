@@ -77,7 +77,7 @@ public class TweetoscopeApp {
 	/**
 	 * Number of hashtags to display on the leader board
 	 */
-	protected int nbLeaders = 10;
+	protected int nbLeaders = 5;
 
 	public static void main(String[] args) {
 		new TweetoscopeApp(args);
