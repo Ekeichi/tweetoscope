@@ -74,7 +74,6 @@ public final class MockTwitterStreamRecorded extends OfflineTweetsProducer {
 				}
 			}
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 	}

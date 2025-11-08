@@ -4,7 +4,8 @@ import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
-import tweetoscope.serializersDeserializers.MapSerializer;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 
 import java.time.Duration;
 import java.util.Collections;
@@ -21,6 +22,7 @@ public class TopKCounterMain {
 
     public static void main(String[] args) {
         Map<String,Integer> counts = new ConcurrentHashMap<>();
+        Gson gson = new GsonBuilder().create();
 
         Properties cp = new Properties();
         cp.put("bootstrap.servers", KafkaCommon.BOOTSTRAP);
@@ -33,10 +35,10 @@ public class TopKCounterMain {
         pp.put("bootstrap.servers", KafkaCommon.BOOTSTRAP);
         pp.put("acks", "all");
         pp.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
-        pp.put("value.serializer", MapSerializer.class.getName());
+        pp.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
 
         try (KafkaConsumer<String, String> consumer = new KafkaConsumer<>(cp);
-             KafkaProducer<String, Map<String,Integer>> producer = new KafkaProducer<>(pp)) {
+             KafkaProducer<String, String> producer = new KafkaProducer<>(pp)) {
 
             consumer.subscribe(Collections.singletonList(T_EXTRACTED));
             System.out.println("[topk] listening on " + T_EXTRACTED);
@@ -54,7 +56,13 @@ public class TopKCounterMain {
                             .limit(K)
                             .forEach(e -> snapshot.put(e.getKey(), e.getValue()));
 
-                    producer.send(new ProducerRecord<>(T_TOPK, "topk", snapshot));
+                    // Créer l'objet TopKHashtags comme attendu par le visualiseur
+                    VisualizerMain.TopKHashtags topK = new VisualizerMain.TopKHashtags();
+                    topK.hashtags = snapshot;
+                    topK.timestamp = now;
+
+                    String json = gson.toJson(topK);
+                    producer.send(new ProducerRecord<>(T_TOPK, "topk", json));
                     producer.flush();
                     lastEmit = now;
                 }
