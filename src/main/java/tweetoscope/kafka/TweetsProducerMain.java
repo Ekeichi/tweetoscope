@@ -32,8 +32,7 @@ public class TweetsProducerMain {
                 .create();
 
         try (KafkaProducer<String, String> producer = new KafkaProducer<>(p)) {
-            // you can switch to random/scenario later; mini base is good for tests
-            OfflineTweetsProducer src = new MockTwitterStreamRecorded("TestBases/miniTestBase.txt");
+            OfflineTweetsProducer src = new MockTwitterStreamRecorded("TestBases/scenarioTestBase.txt");
 
             src.subscribe(new Flow.Subscriber<>() {
                 @Override public void onSubscribe(Flow.Subscription s) { s.request(Long.MAX_VALUE); }

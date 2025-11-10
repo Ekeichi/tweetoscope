@@ -27,7 +27,7 @@ services:
 
   # Producer de tweets
   tweets-producer:
-    image: antoine31000/tweetoscope-producer:v1.0
+    image: tweetoscope-producer:v1.1
     depends_on:
       kafka:
         condition: service_healthy

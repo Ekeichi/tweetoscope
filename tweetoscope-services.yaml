@@ -1,0 +1,127 @@
+# Tweets Producer
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tweets-producer
+  namespace: tweetoscope
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tweets-producer
+  template:
+    metadata:
+      labels:
+        app: tweets-producer
+    spec:
+      containers:
+      - name: tweets-producer
+        image: tweetoscope-producer:v2.2
+        env:
+        - name: KAFKA_BOOTSTRAP
+          value: "kafka:9092"
+
+---
+# Filter Service
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: filter-service
+  namespace: tweetoscope
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: filter-service
+  template:
+    metadata:
+      labels:
+        app: filter-service
+    spec:
+      containers:
+      - name: filter-service
+        image: tweetoscope-filter:v2.0
+        env:
+        - name: KAFKA_BOOTSTRAP
+          value: "kafka:9092"
+
+---
+# Hashtag Extractor
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hashtag-extractor
+  namespace: tweetoscope
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hashtag-extractor
+  template:
+    metadata:
+      labels:
+        app: hashtag-extractor
+    spec:
+      containers:
+      - name: hashtag-extractor
+        image: tweetoscope-hashtag-extractor:v2.0
+        env:
+        - name: KAFKA_BOOTSTRAP
+          value: "kafka:9092"
+
+---
+# Top K Counter
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: topk-counter
+  namespace: tweetoscope
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: topk-counter
+  template:
+    metadata:
+      labels:
+        app: topk-counter
+    spec:
+      containers:
+      - name: topk-counter
+        image: tweetoscope-topk-counter:v2.0
+        env:
+        - name: KAFKA_BOOTSTRAP
+          value: "kafka:9092"
+
+---
+# Visualizer
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: visualizer
+  namespace: tweetoscope
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: visualizer
+  template:
+    metadata:
+      labels:
+        app: visualizer
+    spec:
+      containers:
+      - name: visualizer
+        image: tweetoscope-visualizer:v2.0
+        env:
+        - name: KAFKA_BOOTSTRAP
+          value: "kafka:9092"
+        - name: DISPLAY
+          value: ":0"
+        volumeMounts:
+        - name: x11-socket
+          mountPath: /tmp/.X11-unix
+      volumes:
+      - name: x11-socket
+        hostPath:
+          path: /tmp/.X11-unix

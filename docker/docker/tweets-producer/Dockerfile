@@ -13,5 +13,7 @@
   ENV KAFKA_BOOTSTRAP=kafka:9092
 
   CMD ["java", \
+       "-Xms256m", \
+       "-Xmx512m", \
        "-cp", "/app/tweetoscope-2.jar:/app/libs/*", \
        "tweetoscope.kafka.TweetsProducerMain"]
