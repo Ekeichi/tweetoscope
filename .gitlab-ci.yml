@@ -1,0 +1,44 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  LATEX_SOURCE: report.tex
+  PDF_NAME: report.pdf
+
+build_report:
+  image: blang/latex:ctanfull
+  stage: build
+  script:
+    - latexmk -pdf -interaction=nonstopmode -halt-on-error "$LATEX_SOURCE"
+  artifacts:
+    paths:
+      - "$PDF_NAME"
+    expire_in: 1 week
+
+pages:
+  stage: deploy
+  needs:
+    - build_report
+  image: alpine:3.19
+  script:
+    - mkdir -p public
+    - cp "$PDF_NAME" public/
+    - |
+      cat <<'EOF' > public/index.html
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <meta charset="utf-8" />
+          <title>Tweetoscope Report</title>
+        </head>
+        <body>
+          <p><a href="report.pdf">Download the latest Tweetoscope report</a></p>
+        </body>
+      </html>
+      EOF
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
