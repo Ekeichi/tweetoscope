@@ -26,10 +26,14 @@ docker_build_images:
   stage: docker
   tags:
     - docker
+  privileged: true
   services:
-    - docker:24.0.5-dind
+    - name: docker:24.0.5-dind
+      command:
+        - "--tls=false"
   variables:
     DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: tcp://docker:2375
   needs:
     - job: unit_tests
       artifacts: true
