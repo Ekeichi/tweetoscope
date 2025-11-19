@@ -22,19 +22,7 @@ unit_tests:
       - target/dependency
 
 docker_build_images:
-  image: docker:24.0.5
   stage: docker
-  tags:
-    - docker
-  privileged: true
-  services:
-    - name: docker:24.0.5-dind
-      alias: docker
-      command:
-        - "--tls=false"
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_HOST: tcp://docker:2375
   needs:
     - job: unit_tests
       artifacts: true
