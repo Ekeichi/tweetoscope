@@ -15,6 +15,11 @@ mvn clean package
 mvn dependency:copy-dependencies -DoutputDirectory=target/dependency
 ```
 
+### CI/CD & rapport
+- Chaque push déclenche la job GitLab CI `build_report` qui compile automatiquement `report.tex` (image Docker `blang/latex:ctanfull`). L’artefact `report.pdf` est disponible dans l’onglet *Jobs* de GitLab pour vérifier la compilation.
+- Les commits sur `main` lancent en plus la job `pages` : le PDF est publié via GitLab Pages et accessible ici : [rapport construit automatiquement](https://antoine-boubee.gitlab-student.pages.centralesupelec.fr/weetoscope25_group-3_elyazidi_boubee/report.pdf). L’index `public/index.html` fournit également un lien de téléchargement.
+- Si la compilation LaTeX échoue, consultez les logs du job `build_report`; il suffit de corriger `report.tex` puis de pousser les modifications pour relancer le pipeline.
+
 ### Lancer l’application
 Classe principale : `tweetoscope.TweetoscopeApp`
 
@@ -80,5 +85,4 @@ mvn -q compile exec:java -Dexec.mainClass=tweetoscope.TweetoscopeApp -Dexec.args
 
 ### Licence
 Code sous **LGPL-3.0** (voir en-têtes des fichiers source).
-
 
