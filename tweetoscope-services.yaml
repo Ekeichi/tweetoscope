@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
       - name: tweets-producer
-        image: tweetoscope-producer:v2.2
+        image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/tweets-producer:latest
         env:
         - name: KAFKA_BOOTSTRAP
           value: "kafka:9092"
@@ -40,7 +40,7 @@ spec:
     spec:
       containers:
       - name: filter-service
-        image: tweetoscope-filter:v2.0
+        image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/filter-service:latest
         env:
         - name: KAFKA_BOOTSTRAP
           value: "kafka:9092"
@@ -64,7 +64,7 @@ spec:
     spec:
       containers:
       - name: hashtag-extractor
-        image: tweetoscope-hashtag-extractor:v2.0
+        image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/hashtag-extractor:latest
         env:
         - name: KAFKA_BOOTSTRAP
           value: "kafka:9092"
@@ -88,7 +88,7 @@ spec:
     spec:
       containers:
       - name: topk-counter
-        image: tweetoscope-topk-counter:v2.0
+        image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/topk-counter:latest
         env:
         - name: KAFKA_BOOTSTRAP
           value: "kafka:9092"
@@ -112,7 +112,7 @@ spec:
     spec:
       containers:
       - name: visualizer
-        image: tweetoscope-visualizer:v2.0
+        image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/visualizer:latest
         env:
         - name: KAFKA_BOOTSTRAP
           value: "kafka:9092"

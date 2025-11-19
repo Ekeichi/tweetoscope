@@ -1,5 +1,6 @@
 stages:
   - test
+  - docker
   - build
   - deploy
 
@@ -10,12 +11,38 @@ variables:
 unit_tests:
   image: maven:3.9.6-eclipse-temurin-11
   stage: test
+  tags:
+    - docker
   script:
-    - mvn -B test
+    - mvn -B clean package
+    - mvn -B dependency:copy-dependencies -DoutputDirectory=target/dependency
+  artifacts:
+    paths:
+      - target/tweetoscope-2.jar
+      - target/dependency
+
+docker_build_images:
+  stage: docker
+  tags:
+    - shell
+  needs:
+    - job: unit_tests
+      artifacts: true
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - |
+      for service in tweets-producer filter-service hashtag-extractor topk-counter visualizer; do
+        image="$CI_REGISTRY_IMAGE/$service:latest"
+        docker build -f "docker/docker/$service/Dockerfile" -t "$image" .
+        docker push "$image"
+      done
 
 build_report:
   image: blang/latex:ctanfull
   stage: build
+  tags:
+    - docker
   script:
     - latexmk -pdf -interaction=nonstopmode -halt-on-error "$LATEX_SOURCE"
   artifacts:
@@ -28,6 +55,8 @@ pages:
   needs:
     - build_report
   image: alpine:3.19
+  tags:
+    - docker
   script:
     - mkdir -p public
     - cp "$PDF_NAME" public/
