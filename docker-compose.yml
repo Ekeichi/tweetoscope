@@ -27,7 +27,7 @@ services:
 
   # Producer de tweets
   tweets-producer:
-    image: tweetoscope-producer:v1.1
+    image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/tweets-producer:latest
     depends_on:
       kafka:
         condition: service_healthy
@@ -38,7 +38,7 @@ services:
 
   # Service de filtrage
   filter-service:
-    image: antoine31000/tweetscope-filter:v1.0
+    image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/filter-service:latest
     depends_on:
       - kafka
       - tweets-producer
@@ -50,7 +50,7 @@ services:
 
   # Extracteur de hashtags
   hashtag-extractor:
-    image: antoine31000/tweetscope-hashtag-extractor:v1.0
+    image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/hashtag-extractor:latest
     depends_on:
       - kafka
       - filter-service
@@ -62,7 +62,7 @@ services:
 
   # Compteur
   topk-counter:
-    image: antoine31000/tweetoscope-topk-counter:v1.0
+    image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/topk-counter:latest
     depends_on:
       - kafka
       - hashtag-extractor
@@ -74,7 +74,7 @@ services:
 
   # Visualiseur
   visualizer:
-    image: antoine31000/tweetoscope-visualizer:v1.0
+    image: registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/visualizer:latest
     depends_on:
       - kafka
       - topk-counter

@@ -1,5 +1,6 @@
 stages:
   - test
+  - docker
   - build
   - deploy
 
@@ -13,7 +14,34 @@ unit_tests:
   tags:
     - docker
   script:
-    - mvn -B test
+    - mvn -B clean package
+    - mvn -B dependency:copy-dependencies -DoutputDirectory=target/dependency
+  artifacts:
+    paths:
+      - target/tweetoscope-2.jar
+      - target/dependency
+
+docker_build_images:
+  image: docker:24.0.5
+  stage: docker
+  tags:
+    - docker
+  services:
+    - docker:24.0.5-dind
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  needs:
+    - job: unit_tests
+      artifacts: true
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - |
+      for service in tweets-producer filter-service hashtag-extractor topk-counter visualizer; do
+        image="$CI_REGISTRY_IMAGE/$service:latest"
+        docker build -f "docker/docker/$service/Dockerfile" -t "$image" .
+        docker push "$image"
+      done
 
 build_report:
   image: blang/latex:ctanfull
