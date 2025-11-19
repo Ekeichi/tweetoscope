@@ -1,10 +1,17 @@
 stages:
+  - test
   - build
   - deploy
 
 variables:
   LATEX_SOURCE: report.tex
   PDF_NAME: report.pdf
+
+unit_tests:
+  image: maven:3.9.6-eclipse-temurin-11
+  stage: test
+  script:
+    - mvn -B test
 
 build_report:
   image: blang/latex:ctanfull
