@@ -10,12 +10,16 @@ variables:
 unit_tests:
   image: maven:3.9.6-eclipse-temurin-11
   stage: test
+  tags:
+    - docker
   script:
     - mvn -B test
 
 build_report:
   image: blang/latex:ctanfull
   stage: build
+  tags:
+    - docker
   script:
     - latexmk -pdf -interaction=nonstopmode -halt-on-error "$LATEX_SOURCE"
   artifacts:
@@ -28,6 +32,8 @@ pages:
   needs:
     - build_report
   image: alpine:3.19
+  tags:
+    - docker
   script:
     - mkdir -p public
     - cp "$PDF_NAME" public/
