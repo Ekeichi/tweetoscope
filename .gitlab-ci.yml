@@ -30,7 +30,7 @@ sonar_analysis:
     - job: unit_tests
       artifacts: true
   script:
-    - mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=centralesupelec_weetoscope25_group-3_elyazidi_boubee -Dsonar.branch.name="$CI_COMMIT_REF_NAME" -Dsonar.login="$SONAR_TOKEN"
+    - mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=centralesupeleckey.tweetoscope25-group-3-elyazidi-boubee -Dsonar.branch.name="$CI_COMMIT_REF_NAME" -Dsonar.login="$SONAR_TOKEN"
 
 docker_build_images:
   stage: docker
