@@ -29,6 +29,7 @@ docker_build_images:
   privileged: true
   services:
     - name: docker:24.0.5-dind
+      alias: docker
       command:
         - "--tls=false"
   variables:
