@@ -7,6 +7,7 @@ import com.twitter.clientlib.model.Tweet;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import tweetoscope.tweetsProducer.MockTwitterStreamRecorded;
+import tweetoscope.tweetsProducer.MockTwitterStreamRandom;
 import tweetoscope.tweetsProducer.OfflineTweetsProducer;
 
 import java.time.OffsetDateTime;
