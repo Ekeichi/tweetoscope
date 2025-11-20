@@ -197,7 +197,7 @@ L'architecture cible repose sur cinq microservices conteneurisés qui communique
 \end{itemize}
 Chaque service reste simple, stateless quand c'est possible (producer, filter, extractor) et stateful là où c'est nécessaire (counter).
 Les images Docker sont construites par la job CI \texttt{docker\_build\_images} puis poussées dans le registre GitLab ;
-le \texttt{docker-compose.yml} référence ces images et déploie en local Kafka (un broker) + ZooKeeper + les cinq services.
+ le \texttt{docker-compose.yml} référence ces images et déploie en local Kafka (un broker en mode KRaft, sans ZooKeeper) et les cinq services.
 
 \subsection*{Flux de données et topics}
 Le cheminement est linéaire : \texttt{tweets.raw} $\rightarrow$ \texttt{tweets.filtered} $\rightarrow$ \texttt{hashtags.extracted} $\rightarrow$ \texttt{hashtags.topk}.
