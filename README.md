@@ -85,7 +85,18 @@ java -cp target/classes:target/dependency/* tweetoscope.TweetoscopeApp -f langua
   - `HashtagCounter.java` : comptage/top N
   - `Visualizor.java` : affichage graphique (histogramme)
   - `tweetsFilter/` : filtres (`LangTweetFilter`, `CountryCodeTweetFilter`, etc.)
-  - `tweetsProducer/` : sources de tweets (mock aléatoire, enregistré, scénario, API)
+- `tweetsProducer/` : sources de tweets (mock aléatoire, enregistré, scénario, API)
+
+### Architecture et exécution distribuée
+- Services conteneurisés (répertoires `docker/docker/<service>`) :
+  - `tweets-producer` publie les tweets dans `tweets.raw` ;
+  - `filter-service` applique les filtres et alimente `tweets.filtered` ;
+  - `hashtag-extractor` extrait chaque hashtag vers `hashtags.extracted` ;
+  - `topk-counter` agrège les hashtags et publie le Top-K dans `hashtags.topk` ;
+  - `visualizer` consomme le Top-K et affiche un histogramme.
+- Topics Kafka (clé \& partitions) : `tweets.raw` (6, `tweetId`), `tweets.filtered` (6, `tweetId`), `hashtags.extracted` (12, `hashtag`), `hashtags.topk` (3, `windowId`).
+- Exécution locale : après avoir construit les images (ou en tirant celles du registre), lancez `docker compose up` pour démarrer Kafka + les cinq services (cf. `docker-compose.yml`).
+- Les images CI sont poussées sous `registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/<service>:latest` ; sinon, construisez-les en local avec `docker build -f docker/docker/<service>/Dockerfile .`.
 
 ### Remarques
 - Pour utiliser les sources en ligne (`filtered`/`sampled`), vous devez disposer d’un accès API Twitter compatible et configurer les clés (non fourni ici). Ces modes sont susceptibles de ne plus fonctionner avec les offres gratuites actuelles.

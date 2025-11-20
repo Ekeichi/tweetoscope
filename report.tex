@@ -185,7 +185,30 @@ La plupart des pannes ne bloquent pas toute l'application.
 Kafka isole les composants : un service en panne provoque seulement un ralentissement temporaire.
 Un simple redémarrage suffit à retrouver un fonctionnement normal.
 
-\section{Architectural Choices}
+\section{Architecture finale}
+\subsection*{Vue d'ensemble}
+L'architecture cible repose sur cinq microservices conteneurisés qui communiquent exclusivement via Kafka :
+\begin{itemize}
+  \item \textbf{tweets-producer} : lit un fichier de tweets (jeu d'essai fourni) et publie dans \texttt{tweets.raw}.
+  \item \textbf{tweets-filter} : applique les filtres (langue, récence, etc.) et alimente \texttt{tweets.filtered}.
+  \item \textbf{hashtag-extractor} : extrait chaque hashtag et publie dans \texttt{hashtags.extracted}.
+  \item \textbf{hashtag-counter} : agrège les hashtags par partition et envoie périodiquement un Top-K dans \texttt{hashtags.topk}.
+  \item \textbf{visualizer} : consomme le Top-K et affiche un histogramme actualisé.
+\end{itemize}
+Chaque service reste simple, stateless quand c'est possible (producer, filter, extractor) et stateful là où c'est nécessaire (counter).
+Les images Docker sont construites par la job CI \texttt{docker\_build\_images} puis poussées dans le registre GitLab ;
+le \texttt{docker-compose.yml} référence ces images et déploie en local Kafka (un broker) + ZooKeeper + les cinq services.
+
+\subsection*{Flux de données et topics}
+Le cheminement est linéaire : \texttt{tweets.raw} $\rightarrow$ \texttt{tweets.filtered} $\rightarrow$ \texttt{hashtags.extracted} $\rightarrow$ \texttt{hashtags.topk}.
+Les clés assurent l'affinité des messages avec une partition donnée :
+\begin{itemize}
+  \item \texttt{tweetId} pour les tweets (cohérence du filtrage),
+  \item \texttt{hashtag} pour l'extraction (même compteur pour un même tag),
+  \item \texttt{windowId} pour les résumés Top-K.
+\end{itemize}
+Les partitions sont dimensionnées pour le parallélisme (6 pour les tweets, 12 pour les hashtags, 3 pour le Top-K).
+Les messages sont sérialisés en JSON simple pour faciliter le débogage et l'interopérabilité.
 
 \section{Atténuation des risques avec Kubernetes}
 **Résumé Kubernetes et atténuation des risques**
