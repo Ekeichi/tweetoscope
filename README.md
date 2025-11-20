@@ -18,14 +18,14 @@ mvn dependency:copy-dependencies -DoutputDirectory=target/dependency
 ### CI/CD & rapport
 - Chaque push déclenche la job GitLab CI `build_report` qui compile automatiquement `report.tex` (image Docker `blang/latex:ctanfull`). L’artefact `report.pdf` est disponible dans l’onglet *Jobs* de GitLab pour vérifier la compilation.
 - La job `unit_tests` lance `mvn test` avec JUnit 5 pour vérifier le filtre « tweets récents » et les futurs tests Java avant de générer le rapport.
-- La job `sonar_analysis` suit le tutoriel Sonar : elle exécute `mvn verify ... sonar` (image `maven:3.9.6-eclipse-temurin-11`) et pousse les métriques vers SonarCloud (`sonar.projectKey=centralesupelec_weetoscope25_group-3_elyazidi_boubee`). Pensez à créer le projet SonarCloud à partir du tutoriel et à définir la variable GitLab `SONAR_TOKEN` contenant le jeton généré.
+- La job `sonar_analysis` suit le tutoriel Sonar : elle exécute `mvn verify ... sonar` (image `maven:3.9.6-eclipse-temurin-11`) et pousse les métriques vers SonarCloud (`sonar.projectKey=centralesupelec_weetoscope25_group-3_elyazidi_boubee`, organisation `centralesupeleckey`). Pensez à créer le projet SonarCloud à partir du tutoriel et à définir la variable GitLab `SONAR_TOKEN` contenant le jeton généré.
 - Après les tests, la job `docker_build_images` (image `docker:24` + service dind, comme dans le tuto CI/CD) construit les 5 Dockerfiles du dossier `docker/docker/` et pousse les images vers le registre GitLab (`registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/<service>:latest`). Ces images sont ensuite consommées par le `docker-compose` et les manifests Kubernetes.
 - Les commits sur `main` lancent en plus la job `pages` : le PDF est publié via GitLab Pages et accessible ici : [rapport construit automatiquement](https://weetoscope25-group-3-elyazidi-boubee-a2c6dd.pages-student.centralesupelec.fr/report.pdf). L’index `public/index.html` fournit également un lien de téléchargement.
 - Si la compilation LaTeX échoue, consultez les logs du job `build_report`; il suffit de corriger `report.tex` puis de pousser les modifications pour relancer le pipeline.
 
 ### Qualité de code (SonarCloud)
 - Analyses exécutées dans la job CI `sonar_analysis` avec `mvn verify sonar` (génère aussi la couverture JaCoCo `target/site/jacoco/jacoco.xml`).
-- Configuration Sonar (clés, organisation, URL) : `pom.xml` et `sonar-project.properties` (`tweetoscope25_group-3_elyazidi_boubee`, organisation `centralesupelec`).
+- Configuration Sonar (clés, organisation, URL) : `pom.xml` et `sonar-project.properties` (`centralesupelec_weetoscope25_group-3_elyazidi_boubee`, organisation `centralesupeleckey`).
 - Variables CI requises : `SONAR_TOKEN` (jeton SonarCloud). Si vous testez en local sans Maven installé, utilisez directement l’image Docker Maven :
 ```bash
 docker run --rm -v \"$PWD\":/ws -w /ws maven:3.9.6-eclipse-temurin-11 mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.login=\"<SONAR_TOKEN>\"
