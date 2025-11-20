@@ -23,6 +23,14 @@ mvn dependency:copy-dependencies -DoutputDirectory=target/dependency
 - Les commits sur `main` lancent en plus la job `pages` : le PDF est publié via GitLab Pages et accessible ici : [rapport construit automatiquement](https://weetoscope25-group-3-elyazidi-boubee-a2c6dd.pages-student.centralesupelec.fr/report.pdf). L’index `public/index.html` fournit également un lien de téléchargement.
 - Si la compilation LaTeX échoue, consultez les logs du job `build_report`; il suffit de corriger `report.tex` puis de pousser les modifications pour relancer le pipeline.
 
+### Qualité de code (SonarCloud)
+- Analyses exécutées dans la job CI `sonar_analysis` avec `mvn verify sonar` (génère aussi la couverture JaCoCo `target/site/jacoco/jacoco.xml`).
+- Configuration Sonar (clés, organisation, URL) : `pom.xml` et `sonar-project.properties` (`centralesupelec_weetoscope25_group-3_elyazidi_boubee`, organisation `centralesupelec`).
+- Variables CI requises : `SONAR_TOKEN` (jeton SonarCloud). Si vous testez en local sans Maven installé, utilisez directement l’image Docker Maven :
+```bash
+docker run --rm -v \"$PWD\":/ws -w /ws maven:3.9.6-eclipse-temurin-11 mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.login=\"<SONAR_TOKEN>\"
+```
+
 ### Lancer l’application
 Classe principale : `tweetoscope.TweetoscopeApp`
 
