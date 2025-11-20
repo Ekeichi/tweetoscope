@@ -98,6 +98,11 @@ java -cp target/classes:target/dependency/* tweetoscope.TweetoscopeApp -f langua
 - Exécution locale : après avoir construit les images (ou en tirant celles du registre), lancez `docker compose up` pour démarrer Kafka + les cinq services (cf. `docker-compose.yml`).
 - Les images CI sont poussées sous `registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/<service>:latest` ; sinon, construisez-les en local avec `docker build -f docker/docker/<service>/Dockerfile .`.
 
+### Démonstration (tâche 17)
+- Vidéo de démonstration (CI/CD + tolérance aux pannes) : `<ajouter le lien de la vidéo ici>`.
+- Contenu attendu : push d’une modification et observation du pipeline (tests, Sonar, build d’images), puis arrêt contrôlé d’un service pour montrer le comportement dégradé (ex. accumulation Kafka) et la reprise.
+- La vidéo ne doit pas être stockée sur GitLab ; hébergez-la ailleurs (Filesender, etc.) et collez le lien ici et dans le rapport.
+
 ### Remarques
 - Pour utiliser les sources en ligne (`filtered`/`sampled`), vous devez disposer d’un accès API Twitter compatible et configurer les clés (non fourni ici). Ces modes sont susceptibles de ne plus fonctionner avec les offres gratuites actuelles.
 - Si vous préférez lancer via Maven Exec Plugin, vous pouvez ajouter une configuration `exec-maven-plugin` et utiliser :

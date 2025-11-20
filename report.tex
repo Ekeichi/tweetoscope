@@ -221,6 +221,22 @@ Sur le plan sécurité, Kubernetes propose une isolation des applications via de
 
 Enfin, la portabilité de Kubernetes sur différents environnements réduit le risque de dépendance à un fournisseur unique. Toutefois, il convient de noter que la complexité de configuration de Kubernetes nécessite une expertise appropriée pour en tirer pleinement parti et éviter que l'outil lui-même ne devienne une source de risques par une mauvaise configuration.
 
+\section{Démonstration (tâche 17)}
+\paragraph{Vidéo.} Lien vers la démonstration (CI/CD + tolérance aux pannes) : \texttt{<insérer le lien de la vidéo ici>}.
+
+\paragraph{Contenu montré.}
+\begin{itemize}
+  \item \textbf{CI/CD} : push d'une modification (code ou dataset), lancement automatique des étapes Maven + tests + Sonar + build/push des images.
+  \item \textbf{Exécution} : démarrage des services (Kafka + 5 microservices) et visualisation du Top-K.
+  \item \textbf{Résilience} : arrêt volontaire d'un composant (ex. \texttt{hashtag-extractor} ou \texttt{visualizer}) pour montrer l'accumulation dans Kafka puis la reprise après redémarrage.
+\end{itemize}
+
+\section{Retour d'expérience}
+\paragraph{Ce que nous avons appris.} Orchestration Kafka (topics/partitions/clé), packaging Docker et CI/CD GitLab, intégration Sonar, automatisation LaTeX.
+
+\paragraph{Difficultés principales.} Alignement des clés/organisation Sonar, choix du nombre de partitions pour l'extracteur, stabilisation des tests sur les flux enregistrés.
+
+\paragraph{Usage d'outils d'IA.} Outils utilisés pour la rédaction (sections rapport/README) et pour suggérer des commandes CI ou déboguer des messages d'erreur. Les réponses ont été adaptées et vérifiées ; plusieurs itérations ont été nécessaires pour résoudre les problèmes de token/organisation Sonar.
 
 \section{Conclusion}
 Le projet Tweetoscope illustre le passage d'une application séquentielle
