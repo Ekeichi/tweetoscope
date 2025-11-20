@@ -232,11 +232,11 @@ Enfin, la portabilité de Kubernetes sur différents environnements réduit le r
 \end{itemize}
 
 \section{Retour d'expérience}
-\paragraph{Ce que nous avons appris.} Orchestration Kafka (topics/partitions/clé), packaging Docker et CI/CD GitLab, intégration Sonar, automatisation LaTeX.
+\paragraph{Ce que nous avons appris.} Mise en place complète de Kafka (topics/partitions/clé), construction d'images Docker et pipeline GitLab CI, plus de pratique du débogage outillé (logs, commandes) et de la coordination de tous ces outils.
 
-\paragraph{Difficultés principales.} Alignement des clés/organisation Sonar, choix du nombre de partitions pour l'extracteur, stabilisation des tests sur les flux enregistrés.
+\paragraph{Difficultés principales.} Kafka a été la partie la plus ardue : moins guidée que les TP, nécessité de revenir au cours/TP pour comprendre le câblage et les partitions, avec encore quelques doutes sur certains comportements.
 
-\paragraph{Usage d'outils d'IA.} Outils utilisés pour la rédaction (sections rapport/README) et pour suggérer des commandes CI ou déboguer des messages d'erreur. Les réponses ont été adaptées et vérifiées ; plusieurs itérations ont été nécessaires pour résoudre les problèmes de token/organisation Sonar.
+\paragraph{Usage d'outils d'IA.} ChatGPT utilisé surtout pour le débogage, la recherche de commandes/requêtes et la compréhension (poser des questions sur ce qui se passe). Parfois les réponses étaient directement applicables, parfois il a fallu plusieurs itérations ou recouper avec les TP. Utile surtout pour démarrer quand on ne savait pas par où commencer; mélange de gain de temps et de rappel/clarification de notions déjà vues.
 
 \section{Conclusion}
 Le projet Tweetoscope illustre le passage d'une application séquentielle
