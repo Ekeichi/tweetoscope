@@ -7,6 +7,7 @@ import com.twitter.clientlib.model.Tweet;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import tweetoscope.tweetsProducer.MockTwitterStreamRecorded;
+import tweetoscope.tweetsProducer.MockTwitterStreamRandom;
 import tweetoscope.tweetsProducer.OfflineTweetsProducer;
 
 import java.time.OffsetDateTime;
@@ -32,7 +33,7 @@ public class TweetsProducerMain {
                 .create();
 
         try (KafkaProducer<String, String> producer = new KafkaProducer<>(p)) {
-            OfflineTweetsProducer src = new MockTwitterStreamRecorded("TestBases/scenarioTestBase.txt");
+            OfflineTweetsProducer src = new MockTwitterStreamRandom();
 
             src.subscribe(new Flow.Subscriber<>() {
                 @Override public void onSubscribe(Flow.Subscription s) { s.request(Long.MAX_VALUE); }
