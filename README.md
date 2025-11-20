@@ -25,7 +25,7 @@ mvn dependency:copy-dependencies -DoutputDirectory=target/dependency
 
 ### Qualité de code (SonarCloud)
 - Analyses exécutées dans la job CI `sonar_analysis` avec `mvn verify sonar` (génère aussi la couverture JaCoCo `target/site/jacoco/jacoco.xml`).
-- Configuration Sonar (clés, organisation, URL) : `pom.xml` et `sonar-project.properties` (`centralesupelec_weetoscope25_group-3_elyazidi_boubee`, organisation `centralesupelec`).
+- Configuration Sonar (clés, organisation, URL) : `pom.xml` et `sonar-project.properties` (`tweetoscope25_group-3_elyazidi_boubee`, organisation `centralesupelec`).
 - Variables CI requises : `SONAR_TOKEN` (jeton SonarCloud). Si vous testez en local sans Maven installé, utilisez directement l’image Docker Maven :
 ```bash
 docker run --rm -v \"$PWD\":/ws -w /ws maven:3.9.6-eclipse-temurin-11 mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.login=\"<SONAR_TOKEN>\"
