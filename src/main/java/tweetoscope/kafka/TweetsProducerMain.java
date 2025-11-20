@@ -32,7 +32,7 @@ public class TweetsProducerMain {
                 .create();
 
         try (KafkaProducer<String, String> producer = new KafkaProducer<>(p)) {
-            OfflineTweetsProducer src = new MockTwitterStreamRecorded("TestBases/scenarioTestBase.txt");
+            OfflineTweetsProducer src = new MockTwitterStreamRecorded("TestBases/largeTestBase.txt");
 
             src.subscribe(new Flow.Subscriber<>() {
                 @Override public void onSubscribe(Flow.Subscription s) { s.request(Long.MAX_VALUE); }
