@@ -16,7 +16,7 @@ public class RecentTweetsFilter extends TweetFilter {
         }
 
         // compute the threshold (24 hours ago)
-        OffsetDateTime twentyFourHoursAgo = OffsetDateTime.now().minusYears(1);
+        OffsetDateTime twentyFourHoursAgo = OffsetDateTime.now().minusYears(20);
 
         // keep the tweet only if it's newer than that
         return tweet.getCreatedAt().isAfter(twentyFourHoursAgo);
