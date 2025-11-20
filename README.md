@@ -99,7 +99,7 @@ java -cp target/classes:target/dependency/* tweetoscope.TweetoscopeApp -f langua
 - Les images CI sont poussées sous `registry.gitlab-student.centralesupelec.fr/antoine.boubee/weetoscope25_group-3_elyazidi_boubee/<service>:latest` ; sinon, construisez-les en local avec `docker build -f docker/docker/<service>/Dockerfile .`.
 
 ### Démonstration (tâche 17)
-- Vidéo de démonstration (CI/CD + tolérance aux pannes) : https://<lien_de_la_vidéo>.
+- Vidéo de démonstration (CI/CD + tolérance aux pannes) : https://centralesupelec-my.sharepoint.com/:v:/g/personal/nabil_elyazidi_student-cs_fr/IQBBfiNie2ZiSaqSbCPNrOyvARSNMEh0p_Ge_DE4VJvyiAM?e=aVaADU
 - Contenu : push d’une modification et observation du pipeline (tests, Sonar, build d’images), puis arrêt contrôlé d’un service pour montrer le comportement dégradé (ex. accumulation Kafka) et la reprise.
 - La vidéo n’est pas stockée sur GitLab ; hébergée ailleurs (Filesender, etc.) et référencée ici et dans le rapport.
 
