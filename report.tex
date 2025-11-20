@@ -232,11 +232,18 @@ Enfin, la portabilité de Kubernetes sur différents environnements réduit le r
 \end{itemize}
 
 \section{Retour d'expérience}
-\paragraph{Ce que nous avons appris.} Mise en place complète de Kafka (topics/partitions/clé), construction d'images Docker et pipeline GitLab CI, plus de pratique du débogage outillé (logs, commandes) et de la coordination de tous ces outils.
+\paragraph{Ce que nous avons appris.}
+Kafka de bout en bout (topics, partitions, clés) et surtout comment le câbler proprement ; construire et utiliser des images Docker ; mettre en place un pipeline GitLab CI ; et, très concrètement, mieux déboguer en lisant les logs et en combinant ces outils.
 
-\paragraph{Difficultés principales.} Kafka a été la partie la plus ardue : moins guidée que les TP, nécessité de revenir au cours/TP pour comprendre le câblage et les partitions, avec encore quelques doutes sur certains comportements.
+\paragraph{Difficultés principales.}
+Kafka a été le morceau le plus difficile : moins guidé que les TP, il a fallu revenir au cours et aux TP pour comprendre pourquoi ça ne fonctionnait pas (partitions, clés, order des services). Même en avançant, on avait encore des doutes sur certains comportements, donc il fallait tester/relire pour clarifier.
 
-\paragraph{Usage d'outils d'IA.} ChatGPT utilisé surtout pour le débogage, la recherche de commandes/requêtes et la compréhension (poser des questions sur ce qui se passe). Parfois les réponses étaient directement applicables, parfois il a fallu plusieurs itérations ou recouper avec les TP. Utile surtout pour démarrer quand on ne savait pas par où commencer; mélange de gain de temps et de rappel/clarification de notions déjà vues.
+\paragraph{Usage d'outils d'IA.}
+Principalement ChatGPT, pour :
+- le débogage (comprendre des erreurs, proposer des pistes),
+- chercher des commandes/requêtes,
+- poser des questions de compréhension quand on ne savait pas par où commencer.
+Parfois la réponse était directement utilisable ; parfois il fallait plusieurs itérations et recouper avec les TP pour être sûr. En pratique, c’était surtout utile pour démarrer et gagner du temps sur des sujets vus en TP mais qu’on devait réappliquer dans un contexte moins guidé.
 
 \section{Conclusion}
 Le projet Tweetoscope illustre le passage d'une application séquentielle
